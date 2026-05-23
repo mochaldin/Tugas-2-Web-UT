@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Stok Bahan Ajar</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+    <div id="app" class="container">
+        <nav>
+            <a href="index.html">Beranda</a>
+            <a href="stok.html" class="active">Stok Bahan Ajar</a>
+            <a href="tracking.html">Tracking DO</a>
+        </nav>
+
+        <h2>Filter & Pengurutan</h2>
+        <div class="filter-box">
+            <div class="form-group">
+                <label>UT-Daerah:</label>
+                <select v-model="filter.upbjj">
+                    <option value="">Semua Daerah</option>
+                    <option v-for="daerah in db.upbjjList" :value="daerah">{{ daerah }}</option>
+                </select>
+            </div>
+            
+            <div class="form-group" v-if="filter.upbjj">
+                <label>Kategori MK:</label>
+                <select v-model="filter.kategori">
+                    <option value="">Semua Kategori</option>
+                    <option v-for="kat in db.kategoriList" :value="kat">{{ kat }}</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Urutkan:</label>
+                <select v-model="filter.sortBy">
+                    <option value="judul">Judul (A-Z)</option>
+                    <option value="stok">Stok (Terkecil)</option>
+                    <option value="harga">Harga (Termurah)</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="flex-direction: row; align-items: center; margin-top: 20px;">
+                <input type="checkbox" id="reorder" v-model="filter.reorderOnly">
+                <label for="reorder">Tampilkan Butuh Re-order (< Safety)</label>
+            </div>
+
+            <button class="btn-danger" style="margin-top: 15px;" @click="resetFilter">Reset Filter</button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>Daftar Stok Bahan Ajar</h2>
+            <button class="btn-primary" @click="openForm()">+ Tambah Data</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Kode</th>
+                    <th>Judul</th>
+                    <th>Kategori</th>
+                    <th>Daerah</th>
+                    <th>Rak</th>
+                    <th>Qty</th>
+                    <th>Safety</th>
+                    <th>Status</th>
+                    <th>Catatan</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="item in processedStok" :key="item.id">
+                    <td v-text="item.kode"></td>
+                    <td v-text="item.judul"></td>
+                    <td>{{ item.kategori }}</td>
+                    <td>{{ item.upbjj }}</td>
+                    <td>{{ item.lokasiRak }}</td>
+                    <td><strong>{{ item.qty }}</strong></td>
+                    <td>{{ item.safety }}</td>
+                    <td>
+                        <span v-if="item.qty === 0" class="status-kosong">⚠️ Kosong</span>
+                        <span v-else-if="item.qty < item.safety" class="status-menipis">⚡ Menipis</span>
+                        <span v-else class="status-aman">✔️ Aman</span>
+                    </td>
+                    <td v-html="item.catatanHTML"></td>
+                    <td>
+                        <button class="btn-warning" @click="editData(item)">Edit</button>
+                    </td>
+                </tr>
+                <tr v-show="processedStok.length === 0">
+                    <td colspan="10" style="text-align: center;">Data tidak ditemukan.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div v-show="isFormOpen" class="form-box" style="margin-top: 30px; flex-direction: column; align-items: flex-start;">
+            <h3>{{ isEditMode ? 'Edit Stok' : 'Tambah Stok Baru' }}</h3>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <div class="form-group"><label>Kode:</label><input type="text" v-model="form.kode" required></div>
+                <div class="form-group"><label>Judul:</label><input type="text" v-model="form.judul" required></div>
+                <div class="form-group">
+                    <label>Kategori:</label>
+                    <select v-model="form.kategori">
+                        <option v-for="kat in db.kategoriList" :value="kat">{{ kat }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>UPBJJ:</label>
+                    <select v-model="form.upbjj">
+                        <option v-for="daerah in db.upbjjList" :value="daerah">{{ daerah }}</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Rak:</label><input type="text" v-model="form.lokasiRak"></div>
+                <div class="form-group"><label>Qty:</label><input type="number" v-model.number="form.qty"></div>
+                <div class="form-group"><label>Safety:</label><input type="number" v-model.number="form.safety"></div>
+            </div>
+            <div style="margin-top: 15px;">
+                <button class="btn-primary" @click="saveData">Simpan</button>
+                <button class="btn-danger" @click="isFormOpen = false">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/dataBahanAjar.js"></script>
+    <script src="js/stok-app.js"></script>
+</body>
+</html>

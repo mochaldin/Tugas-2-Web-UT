@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Tracking DO Bahan Ajar</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+    <div id="app" class="container">
+        <nav>
+            <a href="index.html">Beranda</a>
+            <a href="stok.html">Stok Bahan Ajar</a>
+            <a href="tracking.html" class="active">Tracking DO</a>
+        </nav>
+
+        <h2>Input Pengiriman DO Baru</h2>
+        <div class="form-box" style="flex-direction: column; align-items: flex-start; max-width: 600px;">
+            <div class="form-group" style="width: 100%;">
+                <label>Nomor DO (Otomatis):</label>
+                <input type="text" :value="generatedDO" readonly style="background: #e9ecef; font-weight: bold;">
+            </div>
+            <div class="form-group" style="width: 100%;"><label>NIM:</label><input type="text" v-model="form.nim"></div>
+            <div class="form-group" style="width: 100%;"><label>Nama Lengkap:</label><input type="text" v-model="form.nama"></div>
+            
+            <div class="form-group" style="width: 100%;">
+                <label>Ekspedisi:</label>
+                <select v-model="form.ekspedisi">
+                    <option v-for="eks in db.pengirimanList" :value="eks.nama">{{ eks.kode }} - {{ eks.nama }}</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="width: 100%;">
+                <label>Paket Bahan Ajar:</label>
+                <select v-model="form.paketKode">
+                    <option v-for="pkt in db.paket" :value="pkt.kode">{{ pkt.kode }} - {{ pkt.nama }}</option>
+                </select>
+            </div>
+
+            <div v-if="selectedPaketDetail" style="background: #e1f0fa; padding: 15px; border-radius: 6px; width: 100%;">
+                <strong>Detail Isi Paket:</strong>
+                <ul>
+                    <li v-for="isi in selectedPaketDetail.isi">{{ isi }}</li>
+                </ul>
+                <p style="margin-top: 10px;"><strong>Total Harga:</strong> Rp {{ form.totalHarga.toLocaleString('id-ID') }}</p>
+            </div>
+
+            <div class="form-group" style="width: 100%;">
+                <label>Tanggal Kirim:</label>
+                <input type="date" v-model="form.tanggal">
+            </div>
+
+            <button class="btn-primary" style="margin-top: 10px;" @click="submitDO">Proses Pengiriman</button>
+        </div>
+    </div>
+
+    <script src="js/dataBahanAjar.js"></script>
+    <script src="js/tracking-app.js"></script>
+</body>
+</html>
